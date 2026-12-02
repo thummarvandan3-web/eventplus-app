@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventPlus - Smart Face Attendance & Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%232563eb'/><path d='M35 45a15 15 0 1 1 30 0v5a15 15 0 1 1-30 0v-5z' fill='%23e0e7ff'/><circle cx='70' cy='70' r='12' fill='%2310b981'/><path d='M65 70l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none'/></svg>">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col" id="main-body">
+
+    <!-- ONBOARDING & LANGUAGE SELECTION -->
+    <div id="onboarding-screen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 w-full max-w-lg shadow-2xl space-y-6 my-auto">
+            <div class="text-center">
+                <div class="w-24 h-24 bg-blue-600 rounded-3xl mx-auto flex items-center justify-center text-white text-4xl shadow-xl mb-4">
+                    <i class="fa-solid fa-face-smile"></i>
+                </div>
+                <h2 id="ui-title" class="text-3xl font-black text-white">EventPlus માં સ્વાગત છે</h2>
+                <p id="ui-subtitle" class="text-sm text-slate-400 mt-1">સ્માર્ટ ફેસ અટેન્ડન્સ અને ઇવેન્ટ મેનેજર</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-400 uppercase">भाषा / Language</label>
+                    <select id="lang-select" onchange="changeLanguage()" class="w-full mt-1 p-3.5 border border-slate-700 rounded-2xl bg-slate-800 text-white text-base font-bold">
+                        <option value="gu">ગુજરાતી (Gujarati)</option>
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-slate-400 uppercase mb-2 block">સોશિયલ લોગિન (Social Sign-in)</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" onclick="selectProvider(this, 'Google')" class="provider-btn p-4 border-2 border-blue-600 bg-blue-950/50 rounded-2xl text-sm font-bold flex flex-col items-center text-white"><i class="fa-brands fa-google text-red-500 text-2xl mb-1.5"></i> Google</button>
+                        <button type="button" onclick="selectProvider(this, 'Apple')" class="provider-btn p-4 border border-slate-700 rounded-2xl text-sm font-bold flex flex-col items-center text-white hover:bg-slate-800"><i class="fa-brands fa-apple text-white text-2xl mb-1.5"></i> Apple</button>
+                        <button type="button" onclick="selectProvider(this, 'Microsoft')" class="provider-btn p-4 border border-slate-700 rounded-2xl text-sm font-bold flex flex-col items-center text-white hover:bg-slate-800"><i class="fa-brands fa-microsoft text-blue-400 text-2xl mb-1.5"></i> Microsoft</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <input type="text" id="user-name" placeholder="સંચાલકનું નામ (Admin Name)" class="w-full p-4 border border-slate-700 rounded-2xl text-base bg-slate-800 text-white">
+                    <input type="password" id="admin-pass" placeholder="એડમિન પાસવર્ડ સેટ કરો" class="w-full p-4 border border-slate-700 rounded-2xl text-base bg-slate-800 text-white">
+                </div>
+
+                <button onclick="completeLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-2xl shadow-xl text-lg mt-4">
+                    એપમાં પ્રવેશ કરો (Get Started)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP INTERFACE -->
+    <div id="main-app" class="hidden flex-1 flex flex-col max-w-7xl mx-auto w-full shadow-2xl bg-slate-950 min-h-screen">
+        
+        <!-- Header -->
+        <header class="bg-slate-900 border-b border-slate-800 text-white p-5 flex justify-between items-center shadow-lg sticky top-0 z-40">
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleSidebar()" class="text-3xl focus:outline-none p-1"><i class="fa-solid fa-bars"></i></button>
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-face-smile text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-black tracking-wide leading-none">EventPlus</h1>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-blue-400">Smart Attendance</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="display-username" class="text-xs font-bold bg-blue-900/60 border border-blue-700/50 text-blue-300 px-4 py-1.5 rounded-full">Admin</span>
+                <button onclick="toggleDarkMode()" class="text-2xl p-2"><i class="fa-solid fa-sun" id="mode-icon"></i></button>
+            </div>
+        </header>
+
+        <!-- Sidebar Drawer (20+ Features Menu) -->
+        <div id="side-menu" class="fixed inset-y-0 left-0 w-80 bg-slate-900 border-r border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-300 z-50 p-6 flex flex-col justify-between">
+            <div class="space-y-6 overflow-y-auto">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                    <h2 class="text-2xl font-black text-blue-400">મેનુ (Menu)</h2>
+                    <button onclick="toggleSidebar()" class="text-slate-400 text-3xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <ul class="space-y-2 font-bold text-slate-300 text-base">
+                    <li><a href="#" onclick="openMemberRegistration()" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-solid fa-user-plus text-blue-400 w-6"></i><span>સભ્ય રજીસ્ટ્રેશન (Gallery/Offline)</span></a></li>
+                    <li><a href="#" onclick="openAdminPanel()" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-solid fa-lock text-indigo-400 w-6"></i><span>એડમિન પેનલ (Batches & WhatsApp)</span></a></li>
+                    <li><a href="#" onclick="customAlert('કોલર આઈડી ડિરેક્ટરી અને ડાયરેક્ટ કોલ ઓપ્શન')" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-solid fa-phone-volume text-green-400 w-6"></i><span>કોલર આઈડી (Caller ID)</span></a></li>
+                    <li><a href="#" onclick="customAlert('રિસેન્ટ કોલ્સ હિસ્ટ્રી')" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-solid fa-clock-rotate-left text-amber-400 w-6"></i><span>રિસેન્ટ કોલ્સ (Recent Calls)</span></a></li>
+                    <li><a href="#" onclick="customAlert('WhatsApp ઓટો-એલર્ટ સેટિંગ્સ (ગેરહાજર સભ્યો માટે)')" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-brands fa-whatsapp text-emerald-400 w-6"></i><span>ઓટો WhatsApp એલર્ટ</span></a></li>
+                    <li><a href="#" onclick="customAlert('બર્થડે ઓટો-ગ્રીટિંગ્સ સેટિંગ્સ')" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-solid fa-cake-candles text-pink-400 w-6"></i><span>બર્થડે ગ્રીટિંગ્સ</span></a></li>
+                    <li><a href="#" onclick="customAlert('એક્સેલ / CSV હાજરી રિપોર્ટ ડાઉનલોડ')" class="flex items-center space-x-4 p-3 hover:bg-slate-800 rounded-xl"><i class="fa-solid fa-file-excel text-teal-400 w-6"></i><span>રિપોર્ટ એક્સપોર્ટ (Excel)</span></a></li>
+                </ul>
+            </div>
+            <div class="text-xs text-slate-500 text-center border-t border-slate-800 pt-4 font-semibold">EventPlus v3.0 • Cloud Synced</div>
+        </div>
+
+        <!-- Main Content Dashboard -->
+        <main class="flex-1 p-6 md:p-10 space-y-8 max-w-5xl mx-auto w-full">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-black text-white">ઇવેન્ટ ડેશબોર્ડ</h2>
+                    <p class="text-xs text-slate-400 mt-1">ગ્લોબલ સિરિયલ નંબર અને સ્માર્ટ ફેસ અટેન્ડન્સ સિસ્ટમ</p>
+                </div>
+                <button onclick="openMemberRegistration()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-lg shadow-blue-600/30">➕ સભ્ય ઉમેરો</button>
+            </div>
+
+            <!-- Event Card -->
+            <div class="bg-slate-900 border border-slate-800 p-7 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="space-y-2">
+                    <span class="text-xs bg-blue-950 text-blue-400 border border-blue-800/50 px-3 py-1 rounded-lg font-black uppercase">સિરિયલ #01</span>
+                    <h3 class="text-2xl font-black text-white">બાળસભા - રવિવાર</h3>
+                    <p class="text-sm text-slate-400 font-semibold"><i class="fa-regular fa-calendar text-blue-400 mr-2"></i> 06 જૂન, 2026 | Batch 1</p>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button onclick="openScannerModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl shadow-xl shadow-blue-600/40 font-black text-base flex items-center gap-3">
+                        <i class="fa-solid fa-camera text-xl"></i> 📸 ફેસ સ્કેન હાજરી
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MEMBER REGISTRATION WITH GALLERY UPLOAD MODAL -->
+    <div id="reg-modal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 w-full max-w-md space-y-4 shadow-2xl">
+            <h3 class="text-xl font-black text-white">👥 સભ્ય રજીસ્ટ્રેશન (ફેસ ડેટા સાથે)</h3>
+            <p class="text-xs text-slate-400">જો સભ્ય હાજર ન હોય, તો ગેલેરીમાંથી એનો ફોટો અપલોડ કરો જે સ્કેનિંગ વખતે ઓટો મેચ થશે.</p>
+            
+            <input type="text" id="reg-member-name" placeholder="સભ્યનું પૂરું નામ" class="w-full p-3.5 border border-slate-700 rounded-xl text-sm bg-slate-800 text-white">
+            <input type="text" id="reg-member-phone" placeholder="WhatsApp નંબર" class="w-full p-3.5 border border-slate-700 rounded-xl text-sm bg-slate-800 text-white">
+            
+            <div class="border-2 border-dashed border-slate-700 p-4 rounded-xl text-center bg-slate-800/50">
+                <label class="cursor-pointer block">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-blue-400 mb-1"></i>
+                    <span class="text-xs font-bold text-slate-300 block">ફોટો ગેલેરીમાંથી સિલેક્ટ કરો (Gallery Upload)</span>
+                    <input type="file" id="member-photo-file" accept="image/*" class="hidden" onchange="previewPhoto(event)">
+                </label>
+                <div id="photo-preview-container" class="mt-2 hidden">
+                    <img id="photo-preview" class="w-20 h-20 object-cover mx-auto rounded-full border border-slate-600">
+                    <span class="text-[10px] text-green-400 font-bold block mt-1">ફોટો સફળતાપૂર્વક લોડ થયો!</span>
+                </div>
+            </div>
+
+            <button onclick="saveMemberData()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg">રજીસ્ટ્રેશન સેવ કરો</button>
+            <button onclick="closeMemberRegistration()" class="w-full text-slate-400 text-xs font-bold pt-2">બંધ કરો</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        let currentLang = 'gu';
+        const translations = {
+            gu: { title: "EventPlus માં સ્વાગત છે", subtitle: "સ્માર્ટ ફેસ અટેન્ડન્સ અને ઇવેન્ટ મેનેજર" },
+            en: { title: "Welcome to EventPlus", subtitle: "Smart Face Attendance & Event Manager" },
+            hi: { title: "EventPlus में आपका स्वागत है", subtitle: "स्मार्ट फेस अटेंडेंस और इवेंट मैनेजर" }
+        };
+
+        function changeLanguage() {
+            currentLang = document.getElementById('lang-select').value;
+            document.getElementById('ui-title').innerText = translations[currentLang].title;
+            document.getElementById('ui-subtitle').innerText = translations[currentLang].subtitle;
+        }
+
+        function selectProvider(btn, provider) {
+            document.querySelectorAll('.provider-btn').forEach(b => {
+                b.classList.remove('border-blue-600', 'bg-blue-950/50');
+                b.classList.add('border-slate-700');
+            });
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-blue-600', 'bg-blue-950/50');
+        }
+
+        function completeLogin() {
+            const name = document.getElementById('user-name').value;
+            const pass = document.getElementById('admin-pass').value;
+            if(!name || !pass) {
+                alert("કૃપા કરીને નામ અને પાસવર્ડ દાખલ કરો!");
+                return;
+            }
+            document.getElementById('onboarding-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('display-username').innerText = name;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('side-menu').classList.toggle('-translate-x-full');
+        }
+
+        function openMemberRegistration() {
+            toggleSidebar();
+            document.getElementById('reg-modal').classList.remove('hidden');
+        }
+
+        function closeMemberRegistration() {
+            document.getElementById('reg-modal').classList.add('hidden');
+        }
+
+        function previewPhoto(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const output = document.getElementById('photo-preview');
+                output.src = reader.result;
+                document.getElementById('photo-preview-container').classList.remove('hidden');
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function saveMemberData() {
+            alert("સભ્યનો ફેસ ડેટા અને ફોટો સફળતાપૂર્વક રજીસ્ટર થઈ ગયો છે!");
+            closeMemberRegistration();
+        }
+
+        function openScannerModal() {
+            alert("કેમેરા ફેસ સ્કેનિંગ મોડ ઓપન થયો...");
+        }
+
+        function openAdminPanel() {
+            toggleSidebar();
+            let pass = prompt("એડમિન પાસવર્ડ દાખલ કરો:");
+            if(pass) alert("એડમિન કંટ્રોલ પેનલ ઓપન થઈ!");
+        }
+
+        function toggleDarkMode() {
+            document.getElementById('main-body').classList.toggle('bg-slate-950');
+            document.getElementById('main-body').classList.toggle('bg-white');
+            document.getElementById('main-body').classList.toggle('text-slate-100');
+            document.getElementById('main-body').classList.toggle('text-slate-900');
+        }
+
+        function customAlert(msg) {
+            toggleSidebar();
+            alert(msg);
+        }
+    </script>
+</body>
+</html>
